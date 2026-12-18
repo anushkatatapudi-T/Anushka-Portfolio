@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/admin/Sidebar';
 import { Mail, MailOpen, Trash2, Reply, CheckCircle2, Clock, Search, Filter, Inbox } from 'lucide-react';
@@ -21,71 +22,42 @@ export default function AdminMessagesPage() {
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
   const fetchMessages = async () => {
     try {
-      let res = await fetch('/portfolio/api/admin/messages');
-      if (!res.ok) {
-        res = await fetch('/api/admin/messages');
-      }
-      if (res.ok) {
-        const data = await res.json();
-        setMessages(data.messages || []);
-      }
-    } catch (err) {
-      console.error('Failed to fetch messages:', err);
-    } finally {
-      setLoading(false);
-    }
+      const res = await apiFetch('/api/admin/messages');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to load messages');
+      setMessages(data.messages || []);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Network error'); }
+    finally { setLoading(false); }
   };
-
-  useEffect(() => {
-    fetchMessages();
-  }, []);
-
+  useEffect(() => { fetchMessages(); }, []);
   const toggleReadStatus = async (msg: Message) => {
-    const updatedRead = !msg.read;
-    // Optimistic UI update
-    setMessages((prev) =>
-      prev.map((m) => (m.id === msg.id ? { ...m, read: updatedRead } : m))
-    );
-    if (selectedMessage?.id === msg.id) {
-      setSelectedMessage((prev) => prev ? { ...prev, read: updatedRead } : null);
-    }
-
+    if (busy) return;
+    setBusy(true); setError(''); setNotice('');
     try {
-      let res = await fetch('/portfolio/api/admin/messages', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: msg.id, read: updatedRead }),
-      });
-      if (!res.ok) {
-        await fetch('/api/admin/messages', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: msg.id, read: updatedRead }),
-        });
-      }
-    } catch (err) {
-      console.error('Failed to update message read status', err);
-    }
+      const res = await apiFetch('/api/admin/messages', { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ id:msg.id, read:!msg.read }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to update message');
+      setMessages(data.messages); setSelectedMessage(previous => previous?.id === msg.id ? { ...previous, read:!msg.read } : previous);
+      setNotice('Message status saved.');
+    } catch(err) { setError(err instanceof Error ? err.message : 'Network error'); }
+    finally { setBusy(false); }
   };
-
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this message?')) return;
-
-    setMessages((prev) => prev.filter((m) => m.id !== id));
-    if (selectedMessage?.id === id) {
-      setSelectedMessage(null);
-    }
-
+    if (busy || !confirm('Are you sure you want to delete this message?')) return;
+    setBusy(true); setError(''); setNotice('');
     try {
-      let res = await fetch(`/portfolio/api/admin/messages?id=${id}`, { method: 'DELETE' });
-      if (!res.ok) {
-        await fetch(`/api/admin/messages?id=${id}`, { method: 'DELETE' });
-      }
-    } catch (err) {
-      console.error('Failed to delete message', err);
-    }
+      const res = await apiFetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, { method:'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to delete message');
+      setMessages(data.messages); if (selectedMessage?.id === id) setSelectedMessage(null);
+      setNotice('Message deleted.');
+    } catch(err) { setError(err instanceof Error ? err.message : 'Network error'); }
+    finally { setBusy(false); }
   };
 
   const handleOpenMessage = (msg: Message) => {
@@ -119,6 +91,7 @@ export default function AdminMessagesPage() {
       <Sidebar />
       <main className="flex-1 p-8 space-y-6 overflow-y-auto">
         
+        <div aria-live="polite">{error && <p role="alert" className="error-notice">{error}</p>}{notice && <p className="notice">{notice}</p>}</div>
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

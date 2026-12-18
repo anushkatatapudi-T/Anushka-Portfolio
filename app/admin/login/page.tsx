@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { apiFetch } from '@/lib/api';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Sparkles, Eye, EyeOff, KeyRound } from 'lucide-react';
@@ -17,23 +19,10 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      let res = await fetch('/portfolio/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-
-      if (!res.ok && res.status === 404) {
-        res = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password }),
-        });
-      }
-
+      const res = await apiFetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
       const data = await res.json();
       if (res.ok && data.success) {
-        window.location.href = '/portfolio/admin/dashboard';
+        router.replace('/admin/dashboard'); router.refresh();
       } else {
         setError(data.error || 'Invalid administrator password');
       }
@@ -72,7 +61,7 @@ export default function AdminLogin() {
             <label className="text-xs font-semibold text-gray-300">Administrator Password</label>
             <div className="relative">
               <input
-                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password" aria-label="Administrator password" type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -81,7 +70,7 @@ export default function AdminLogin() {
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -100,9 +89,9 @@ export default function AdminLogin() {
         </form>
 
         <div className="text-center pt-2 border-t border-white/5">
-          <a href="/" className="text-xs text-gray-400 hover:text-white transition-colors">
+          <Link href="/" className="text-xs text-gray-400 hover:text-white transition-colors">
             &larr; Return to Public Portfolio
-          </a>
+          </Link>
         </div>
       </div>
     </div>

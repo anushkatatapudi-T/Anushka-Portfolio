@@ -9,24 +9,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#e0fbf9',
-          100: '#bBF7F3',
-          500: '#66FCF1',   // Electric Cyan Primary Accent
-          600: '#45A29E',   // Deep Teal Accent
-          700: '#2C7A7B',   // Dark Teal
-          900: '#1F2833',   // Dark Slate
-          cyan: '#66FCF1',  // Electric Cyan (#66FCF1)
-          teal: '#45A29E',  // Deep Teal (#45A29E)
-          accent: '#66FCF1',
-          silver: '#C5C6C7' // Platinum Silver (#C5C6C7)
-        },
-        dark: {
-          bg: '#0B0C10',       // Deep Midnight Black (#0B0C10)
-          card: '#1F2833',     // Dark Slate Card (#1F2833)
-          surface: '#1F2833',
-          border: 'rgba(197, 198, 199, 0.2)'
-        }
+        brand: { 50: '#faf2e9', 100: '#f4dfc9', 500: 'var(--accent)', 600: 'var(--accent-hover)', 700: '#854426', 800: '#723b24', 900: '#422c24', cyan: 'var(--accent)', teal: 'var(--accent)', accent: 'var(--accent)', silver: 'var(--muted)' },
+        dark: { bg: 'var(--paper)', card: 'var(--surface)', surface: 'var(--surface)', border: 'var(--line)' },
+        gray: { 100: 'var(--ink)', 200: 'var(--ink)', 300: 'var(--muted)', 400: 'var(--muted)', 500: 'var(--muted)', 600: 'var(--muted)', 700: 'var(--ink)', 800: 'var(--ink)', 900: 'var(--ink)' },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

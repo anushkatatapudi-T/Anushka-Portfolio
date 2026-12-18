@@ -49,6 +49,8 @@ export default function About({ about }: AboutProps) {
               {about.fullBio || "I am a Computer Science Engineering student at St. Peter's Engineering College (2025–2029) driven by a passion for Web Development, Python programming, and Artificial Intelligence. Through active involvement in technical events, hackathons, and project teams like SPECIANCIENS, I focus on solving practical problems, collaborating with peers, and building impactful digital applications."}
             </p>
 
+            {about.careerGoal && <p className="text-sm font-semibold text-brand-cyan">Career direction: {about.careerGoal}</p>}
+
             <div className="pt-4 border-t border-white/10">
               <h4 className="text-xs uppercase tracking-widest font-semibold text-gray-400 mb-3 flex items-center space-x-2">
                 <Compass className="w-4 h-4 text-brand-500" />

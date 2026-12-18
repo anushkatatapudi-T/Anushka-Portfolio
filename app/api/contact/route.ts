@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
+import { allowRequest } from '@/lib/rate-limit';
 import { getDbData, saveDbData } from '@/lib/db';
 
 export async function POST(request: Request) {
+  if (!allowRequest('contact', request, 5, 60000)) return NextResponse.json({ error: 'Too many messages. Try again in a minute.' }, { status: 429 });
   try {
     const body = await request.json();
     const { name, email, subject, message } = body;
 
-    if (!name || !email || !subject || !message) {
+    if ([name, email, subject, message].some(value => typeof value !== 'string' || !value.trim()) || name.length > 200 || email.length > 254 || subject.length > 300 || message.length > 10000 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { error: 'All fields are required' },
+        { error: 'Provide a name, valid email, subject and message within the allowed lengths' },
         { status: 400 }
       );
     }

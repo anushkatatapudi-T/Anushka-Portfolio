@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { Menu, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -20,11 +23,14 @@ import {
 } from 'lucide-react';
 
 export default function Sidebar() {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, '');
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
 
   const menuItems = [
     { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+    { name: 'Visitor Analytics', href: '/admin/dashboard/analytics', icon: LayoutDashboard },
     { name: 'Messages', href: '/admin/dashboard/messages', icon: Mail },
     { name: 'Projects', href: '/admin/dashboard/projects', icon: FolderGit2 },
     { name: 'Skills', href: '/admin/dashboard/skills', icon: Wrench },
@@ -33,21 +39,20 @@ export default function Sidebar() {
     { name: 'Gallery', href: '/admin/dashboard/gallery', icon: ImageIcon },
     { name: 'Education', href: '/admin/dashboard/education', icon: GraduationCap },
     { name: 'Experience', href: '/admin/dashboard/experience', icon: Briefcase },
-    { name: 'About', href: '/admin/dashboard/about', icon: User },
+    { name: 'Profile & Learning', href: '/admin/dashboard/about', icon: User },
     { name: 'Social Links', href: '/admin/dashboard/socials', icon: Share2 },
   ];
 
   const handleLogout = async () => {
     try {
-      await fetch('/portfolio/api/admin/logout', { method: 'POST' });
-    } catch {
-      await fetch('/api/admin/logout', { method: 'POST' });
-    }
-    window.location.href = '/portfolio/admin/login';
+      const response = await apiFetch('/api/admin/logout', { method: 'POST' });
+      if (!response.ok) throw new Error();
+      router.replace('/admin/login'); router.refresh();
+    } catch { setError('Logout failed. Please try again.'); }
   };
 
   return (
-    <aside className="w-64 glass-panel border-r border-white/10 flex flex-col justify-between h-screen sticky top-0 bg-dark-card z-30">
+    <><button className="admin-menu studio-secondary" aria-controls="admin-navigation" aria-label="Toggle admin navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />} Navigation</button><aside id="admin-navigation" data-open={open} className="w-64 glass-panel border-r border-white/10 flex flex-col justify-between h-screen sticky top-0 bg-dark-card z-30 admin-sidebar">
       <div className="p-6 space-y-6">
         {/* Brand Header */}
         <div className="flex items-center space-x-3">
@@ -63,7 +68,7 @@ export default function Sidebar() {
         </div>
 
         {/* View Live Portfolio Link */}
-        <a
+        <Link
           href="/"
           target="_blank"
           rel="noopener noreferrer"
@@ -71,7 +76,7 @@ export default function Sidebar() {
         >
           <span>View Public Site</span>
           <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+        </Link>
 
         {/* Navigation Links */}
         <nav className="space-y-1">
@@ -96,6 +101,7 @@ export default function Sidebar() {
         </nav>
       </div>
 
+      {error && <p role="alert">{error}</p>}
       {/* Logout Footer */}
       <div className="p-4 border-t border-white/10">
         <button
@@ -106,6 +112,6 @@ export default function Sidebar() {
           <span>Logout</span>
         </button>
       </div>
-    </aside>
+    </aside></>
   );
 }

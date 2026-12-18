@@ -1,11 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { Sparkles, ArrowUp } from 'lucide-react';
 import ViewTracker from '@/components/ViewTracker';
 
-export default function Footer() {
+export default function Footer({ name = 'Tatapudi Anushka', title = 'Computer Science Engineering Student & Aspiring AI/ML Engineer' }: { name?: string; title?: string }) {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
   return (
@@ -17,17 +18,18 @@ export default function Footer() {
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-white font-bold text-base block">Tatapudi Anushka</span>
-              <span className="text-xs text-gray-400">Computer Science Engineering Student & Aspiring AI/ML Engineer</span>
+              <span className="text-white font-bold text-base block">{name}</span>
+              <span className="text-xs text-gray-400">{title}</span>
             </div>
           </div>
 
           <div className="flex flex-col items-center space-y-2 text-xs text-gray-400">
             <ViewTracker />
-            <span>&copy; {new Date().getFullYear()} Tatapudi Anushka. Built with Next.js & Tailwind CSS.</span>
-            <a href="/portfolio/admin/login/" className="hover:text-brand-cyan transition-colors underline opacity-70 hover:opacity-100">
+            <span className="max-w-md text-center">Anonymous visit time and device details are recorded; broad location is included when available. Do Not Track is respected.</span>
+            <span>&copy; {new Date().getFullYear()} {name}. Built with Next.js & Tailwind CSS.</span>
+            <Link href="/admin/login" className="hover:text-brand-cyan transition-colors underline opacity-70 hover:opacity-100">
               Admin Portal
-            </a>
+            </Link>
           </div>
 
           <button

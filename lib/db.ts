@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import type { Visit } from './analytics';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
 
@@ -108,6 +109,7 @@ export interface PortfolioData {
   }>;
   views?: {
     count: number;
+    visits?: Visit[];
   };
 }
 
@@ -124,5 +126,7 @@ export function saveDbData(data: PortfolioData): void {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+  const temporary = `${DB_PATH}.${process.pid}.tmp`;
+  fs.writeFileSync(temporary, JSON.stringify(data, null, 2), { encoding: 'utf-8', mode: 0o600 });
+  fs.renameSync(temporary, DB_PATH);
 }

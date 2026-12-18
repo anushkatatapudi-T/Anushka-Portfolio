@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getDbData, saveDbData } from '@/lib/db';
+import { createVisit } from '@/lib/analytics';
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
@@ -11,11 +13,14 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const data = getDbData();
     const currentCount = data.views?.count || 0;
-    data.views = { count: currentCount + 1 };
+    data.views = { ...data.views, count: currentCount + 1 };
+    if (request.headers.get('dnt') !== '1' && request.headers.get('sec-gpc') !== '1') {
+      data.views.visits = [...(data.views.visits || []), createVisit(request)];
+    }
     saveDbData(data);
     return NextResponse.json({ count: data.views.count, success: true });
   } catch (error) {

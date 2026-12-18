@@ -1,5 +1,6 @@
 'use client';
 
+import Modal from './Modal';
 import { useState } from 'react';
 import { Award, ExternalLink, Maximize2, X, Calendar, CheckCircle2 } from 'lucide-react';
 import Image from 'next/image';
@@ -23,6 +24,9 @@ interface CertificatesProps {
 }
 
 export default function Certificates({ certificates }: CertificatesProps) {
+  const [category, setCategory] = useState('All');
+  const [zoom, setZoom] = useState(false);
+  const categories = ['All', ...Array.from(new Set(certificates.map(c => c.category)))];
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
 
   return (
@@ -43,23 +47,24 @@ export default function Certificates({ certificates }: CertificatesProps) {
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2 mb-8">{categories.map(cat => <button key={cat} className={category === cat ? 'studio-button' : 'studio-secondary'} aria-pressed={category === cat} onClick={() => setCategory(cat)}>{cat}</button>)}</div>
         {/* Certificates Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {certificates.map((cert) => (
+          {certificates.filter(c => category === 'All' || c.category === category).map((cert) => (
             <div
               key={cert.id}
               className="glass-panel rounded-2xl overflow-hidden border-white/10 hover:border-brand-cyan/40 transition-all duration-300 flex flex-col group"
             >
               {/* Image Preview Container */}
               <div
-                onClick={() => setSelectedCert(cert)}
+                role="button" tabIndex={0} aria-label={`Preview ${cert.title}`} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setZoom(false); setSelectedCert(cert); } }} onClick={() => { setZoom(false); setSelectedCert(cert); }}
                 className="relative h-52 w-full overflow-hidden bg-dark-card cursor-pointer group-hover:opacity-90 transition-opacity"
               >
-                <img
+                {/\.pdf$/i.test(cert.image) ? <div className="p-10 text-xl font-bold">PDF certificate · Preview ↗</div> : <img loading="lazy" decoding="async"
                   src={formatImgUrl(cert.image || '/uploads/ibm-gen-ai-certificate.png')}
                   alt={cert.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                />}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <div className="p-3 rounded-full bg-brand-500/80 text-white backdrop-blur-md">
                     <Maximize2 className="w-5 h-5" />
@@ -96,7 +101,7 @@ export default function Certificates({ certificates }: CertificatesProps) {
                     <span className="text-[11px] text-gray-400 font-mono">ID: {cert.credentialId}</span>
                   )}
                   <button
-                    onClick={() => setSelectedCert(cert)}
+                    onClick={() => { setZoom(false); setSelectedCert(cert); }}
                     className="text-xs font-semibold text-brand-cyan hover:text-white flex items-center space-x-1 ml-auto"
                   >
                     <span>View Certificate</span>
@@ -110,43 +115,11 @@ export default function Certificates({ certificates }: CertificatesProps) {
 
       </div>
 
-      {/* Accessible Lightbox Modal */}
-      {selectedCert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in">
-          <div className="relative w-full max-w-4xl glass-panel rounded-3xl border-white/20 p-6 space-y-4 max-h-[95vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div>
-                <h3 className="text-xl font-bold text-white">{selectedCert.title}</h3>
-                <p className="text-xs text-gray-400">Issued by {selectedCert.issuer} ({selectedCert.date})</p>
-              </div>
-              <button
-                onClick={() => setSelectedCert(null)}
-                className="p-2 rounded-full glass-panel border-white/10 text-gray-400 hover:text-white transition-colors"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-
-            <div className="relative h-[60vh] w-full rounded-2xl overflow-hidden bg-dark-card border border-white/10">
-              <img
-                src={formatImgUrl(selectedCert.image)}
-                alt={selectedCert.title}
-                className="w-full h-full object-contain"
-              />
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <p className="text-xs text-gray-300">{selectedCert.description}</p>
-              <button
-                onClick={() => setSelectedCert(null)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedCert && <Modal title={selectedCert.title} onClose={() => setSelectedCert(null)}>
+        <p className="mb-4">{selectedCert.issuer} · {selectedCert.date}{selectedCert.credentialId ? ` · ID: ${selectedCert.credentialId}` : ''}</p>
+        <div className="flex flex-wrap gap-2 mb-4"><button className="studio-secondary" onClick={() => setZoom(!zoom)}>{zoom ? 'Fit certificate' : 'Zoom in'}</button><button className="studio-secondary" onClick={e => { const dialog = e.currentTarget.closest('dialog'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else dialog?.requestFullscreen?.().catch(() => {}); }}>Full screen</button><a className="studio-secondary" href={formatImgUrl(selectedCert.image)} target="_blank" rel="noreferrer">Open original</a>{selectedCert.credentialUrl && <a className="studio-secondary" href={selectedCert.credentialUrl} target="_blank" rel="noreferrer">Verify credential</a>}</div>
+        <div className="certificate-canvas" style={{ overflow:'auto', maxHeight:'65vh' }}>{/\.pdf$/i.test(selectedCert.image) ? <iframe title={selectedCert.title} src={formatImgUrl(selectedCert.image)} className="w-full h-[60vh]" /> : <img src={formatImgUrl(selectedCert.image)} alt={selectedCert.title} style={{ width:zoom ? '180%' : '100%', maxWidth:zoom ? 'none' : '100%' }} />}</div><p className="mt-4">{selectedCert.description}</p>
+      </Modal>}
     </section>
   );
 }

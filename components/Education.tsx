@@ -1,6 +1,7 @@
 'use client';
 
-import { GraduationCap, Calendar, Award, Building } from 'lucide-react';
+import { GraduationCap, Calendar, Award, Check, BookOpen } from 'lucide-react';
+import { parseAcademicGrade, parseAcademicDetails } from '@/lib/education';
 
 export interface EducationItem {
   id: string;
@@ -19,64 +20,49 @@ interface EducationProps {
 }
 
 export default function Education({ education }: EducationProps) {
-  return (
-    <section id="education" className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Title */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full glass-panel border-brand-500/30 text-brand-cyan text-xs font-semibold uppercase tracking-wider">
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>Academic Qualifications</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Education <span className="gradient-text">Timeline</span>
-          </h2>
-          <p className="text-gray-400 text-sm sm:text-base">
-            Academic degree, intermediate coursework, and secondary school achievements.
-          </p>
-        </div>
-
-        {/* Education Timeline Cards */}
-        <div className="max-w-4xl mx-auto space-y-6">
-          {education.map((edu) => (
-            <div
-              key={edu.id}
-              className="glass-panel rounded-2xl p-6 border-white/10 hover:border-brand-cyan/40 transition-all duration-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 group"
-            >
-              <div className="space-y-2 flex-1">
-                <div className="flex items-center space-x-3">
-                  <span className="px-3 py-1 rounded-full bg-brand-500/20 text-brand-cyan text-xs font-bold border border-brand-500/30">
-                    {edu.degree}
-                  </span>
-                  <div className="flex items-center space-x-1.5 text-xs text-gray-400 font-mono">
-                    <Calendar className="w-3.5 h-3.5 text-brand-500" />
-                    <span>{edu.startYear} – {edu.endYear}</span>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-white group-hover:text-brand-cyan transition-colors">
-                  {edu.institution}
-                </h3>
-
-                <p className="text-sm font-semibold text-gray-300">
-                  {edu.specialization}
-                </p>
-
-                <p className="text-xs text-gray-400 leading-relaxed">
-                  {edu.description}
-                </p>
-              </div>
-
-              <div className="flex flex-col items-start sm:items-end justify-center bg-white/5 p-4 rounded-xl border border-white/5 min-w-[140px]">
-                <span className="text-[10px] text-gray-400 uppercase tracking-widest font-semibold">Grade / Standing</span>
-                <span className="text-lg font-bold text-emerald-400 mt-0.5">{edu.grade}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
+  return <section id="education" className="py-20 relative">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <p className="eyebrow">Academic qualifications</p>
+        <h2 className="text-3xl sm:text-4xl font-extrabold text-white">Education <span className="gradient-text">Timeline</span></h2>
+        <p className="text-gray-400">A journey of learning, progress and academic achievement.</p>
       </div>
-    </section>
-  );
+      <ol className="education-journey">
+        {education.map(edu => {
+          const { summary, years } = parseAcademicGrade(edu.grade);
+          const { status, details } = parseAcademicDetails(edu.description);
+          const performance = years.find(year => year.status === 'Completed' && year.cgpa);
+          return <li key={edu.id} className="education-milestone">
+            <article className="glass-panel rounded-2xl p-5 sm:p-7 space-y-6">
+              <div className="education-overview">
+                <div className="space-y-3 min-w-0">
+                  <p className="eyebrow flex items-center gap-2"><Calendar size={14}/>{edu.startYear}–{edu.endYear}</p>
+                  <h3 className="text-xl sm:text-2xl font-bold">{edu.institution}</h3>
+                  <p className="font-semibold">{edu.degree}</p>
+                  <p className="text-sm text-gray-400">{edu.specialization}</p>
+                  {status && <p className="academic-status"><GraduationCap size={16}/>{status}</p>}
+                </div>
+                {performance ? <aside className="academic-performance" aria-label={performance.year === 1 ? 'First year academic performance' : `Year ${performance.year} academic performance`}>
+                  <Award size={25} aria-hidden="true"/>
+                  <p className="eyebrow mt-3">{performance.year === 1 ? 'First year CGPA' : `Year ${performance.year} CGPA`}</p>
+                  <p className="academic-cgpa"><strong>{performance.cgpa}</strong><span>/10</span></p>
+                  <p className="text-sm">Year {performance.year} completed</p>
+                </aside> : null}
+              </div>
+              {summary && <p className="academic-standing whitespace-pre-line"><span className="eyebrow">Grade / standing</span><strong className="block text-lg mt-1">{summary}</strong></p>}
+              {details && <p className="text-sm text-gray-400 leading-relaxed whitespace-pre-line">{details}</p>}
+              {years.length > 0 && <details className="academic-years" open>
+                <summary className="font-semibold cursor-pointer">Year-wise academic progress</summary>
+                <ol className="academic-year-list mt-5">{years.map(year => <li key={year.year} data-status={year.status}>
+                  <span className="year-marker" aria-hidden="true">{year.status === 'Completed' ? <Check size={15}/> : year.status === 'Currently pursuing' ? <BookOpen size={15}/> : <Calendar size={15}/>}</span>
+                  <div><h4 className="font-bold">Year {year.year}</h4><p className="text-sm text-gray-400">{year.status}</p></div>
+                  {year.cgpa && <p className="font-semibold text-sm">CGPA: {year.cgpa}/10</p>}
+                </li>)}</ol>
+              </details>}
+            </article>
+          </li>;
+        })}
+      </ol>
+    </div>
+  </section>;
 }

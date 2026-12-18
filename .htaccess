@@ -1,6 +1,13 @@
+Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /portfolio/
+
+  # Prevent direct access to private app files and repository metadata.
+  RewriteRule (^|/)\. - [F,L]
+  RewriteRule ^(app|components|data|lib|node_modules|scripts)(/|$) - [F,L,NC]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule \.(cjs|mjs|js|jsx|ts|tsx|json|md|lock|log|bak|tmp|ya?ml)$ - [F,L,NC]
 
   # Route non-existing files and directories through PHP proxy
   RewriteCond %{REQUEST_FILENAME} !-f

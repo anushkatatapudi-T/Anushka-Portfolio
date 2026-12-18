@@ -8,9 +8,11 @@ interface ImageUploaderProps {
   value: string;
   onChange: (url: string) => void;
   label?: string;
+  allowPdf?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
-export default function ImageUploader({ value, onChange, label = 'Upload Image' }: ImageUploaderProps) {
+export default function ImageUploader({ value, onChange, label = 'Upload Image', allowPdf = false, onUploadingChange }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
@@ -18,7 +20,7 @@ export default function ImageUploader({ value, onChange, label = 'Upload Image' 
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
+    if (!['image/png', 'image/jpeg', 'image/webp', ...(allowPdf ? ['application/pdf'] : [])].includes(file.type)) {
       setError('Please select a valid image file (PNG, JPG, WEBP).');
       return;
     }
@@ -30,6 +32,7 @@ export default function ImageUploader({ value, onChange, label = 'Upload Image' 
 
     setError('');
     setUploading(true);
+    onUploadingChange?.(true);
 
     try {
       const formData = new FormData();
@@ -50,6 +53,7 @@ export default function ImageUploader({ value, onChange, label = 'Upload Image' 
       setError('Failed to upload file');
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 
@@ -59,14 +63,15 @@ export default function ImageUploader({ value, onChange, label = 'Upload Image' 
 
       {value ? (
         <div className="relative w-full h-44 rounded-2xl overflow-hidden bg-dark-card border border-white/10 group">
-          <img src={formatImgUrl(value)} alt="Preview" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-3">
+          {/\.pdf$/i.test(value) ? <a className="block p-8 underline" href={formatImgUrl(value)} target="_blank" rel="noreferrer">Open PDF preview</a> : <img src={formatImgUrl(value)} alt="Preview" className="w-full h-full object-contain" />}
+          <div className="absolute bottom-0 left-0 right-0 bg-black/60 flex items-center justify-center space-x-3 p-2">
             <label className="px-3 py-1.5 rounded-lg bg-brand-500 text-white text-xs font-semibold cursor-pointer hover:bg-brand-600 transition-colors">
               Replace
-              <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+              <input type="file" disabled={uploading} accept={allowPdf ? 'image/png,image/jpeg,image/webp,application/pdf' : 'image/png,image/jpeg,image/webp'} onChange={handleFileChange} className="hidden" />
             </label>
             <button
               type="button"
+              aria-label="Remove file from this record"
               onClick={() => onChange('')}
               className="p-1.5 rounded-lg bg-rose-600 text-white text-xs hover:bg-rose-700 transition-colors"
             >
@@ -87,14 +92,16 @@ export default function ImageUploader({ value, onChange, label = 'Upload Image' 
                 <UploadCloud className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-gray-200">Click to upload image</p>
-              <p className="text-[10px] text-gray-400">PNG, JPG, WEBP up to 5MB</p>
+              <p className="text-[10px] text-gray-400">PNG, JPG, WEBP{allowPdf ? ', PDF' : ''} up to 5MB</p>
             </div>
           )}
-          <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+          <input type="file" disabled={uploading} accept={allowPdf ? 'image/png,image/jpeg,image/webp,application/pdf' : 'image/png,image/jpeg,image/webp'} onChange={handleFileChange} className="hidden" />
         </label>
       )}
 
-      {error && <p className="text-xs text-rose-400 font-medium">{error}</p>}
+      <label className="block text-xs">Existing file path or HTTPS URL<input className="studio-input mt-2" value={value} onChange={e => onChange(e.target.value)} /></label>
+      {uploading && <p role="status">Uploading… Please wait before saving.</p>}
+      {error && <p role="alert" className="text-xs text-rose-400 font-medium">{error}</p>}
     </div>
   );
 }

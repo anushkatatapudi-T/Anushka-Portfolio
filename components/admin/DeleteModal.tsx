@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, X } from 'lucide-react';
+import Modal from '@/components/Modal';
 
 interface DeleteModalProps {
   isOpen: boolean;
@@ -20,7 +21,7 @@ export default function DeleteModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+    <Modal title="Confirm deletion" onClose={() => { if (!loading) onCancel(); }}>
       <div className="relative w-full max-w-md glass-panel rounded-3xl border-white/20 p-6 space-y-6 shadow-2xl">
         <div className="flex items-center space-x-3 text-rose-400">
           <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20">
@@ -55,6 +56,6 @@ export default function DeleteModal({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

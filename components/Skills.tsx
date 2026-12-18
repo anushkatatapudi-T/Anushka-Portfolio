@@ -57,7 +57,7 @@ export default function Skills({ skills }: SkillsProps) {
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
           <button
-            onClick={() => setSelectedCategory('All')}
+            aria-pressed={selectedCategory === 'All'} onClick={() => setSelectedCategory('All')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
               selectedCategory === 'All'
                 ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
@@ -69,7 +69,7 @@ export default function Skills({ skills }: SkillsProps) {
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
+              aria-pressed={selectedCategory === cat} onClick={() => setSelectedCategory(cat)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
                 selectedCategory === cat
                   ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'

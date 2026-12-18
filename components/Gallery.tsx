@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import Modal from './Modal';
+import { useRef, useState, useEffect } from 'react';
 import { Camera, Maximize2, X, ChevronLeft, ChevronRight, Tag } from 'lucide-react';
 import Image from 'next/image';
 import { formatImgUrl } from '@/lib/api';
@@ -19,7 +20,8 @@ interface GalleryProps {
 }
 
 export default function Gallery({ gallery }: GalleryProps) {
-  const categories = ['All', 'Events', 'Awards', 'Presentations', 'Certificates'];
+  const categories = ['All', ...Array.from(new Set(gallery.map(item => item.category)))];
+  const touchStart = useRef<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeModalIndex, setActiveModalIndex] = useState<number | null>(null);
 
@@ -75,7 +77,7 @@ export default function Gallery({ gallery }: GalleryProps) {
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
+              aria-pressed={selectedCategory === cat} onClick={() => { setActiveModalIndex(null); setSelectedCategory(cat); }}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
                 selectedCategory === cat
                   ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
@@ -88,15 +90,15 @@ export default function Gallery({ gallery }: GalleryProps) {
         </div>
 
         {/* Responsive Image Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="gallery-masonry">
           {filteredItems.map((item, index) => (
             <div
               key={item.id}
-              onClick={() => setActiveModalIndex(index)}
+              role="button" tabIndex={0} aria-label={`View ${item.title}`} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveModalIndex(index); } }} onClick={() => setActiveModalIndex(index)}
               className="glass-panel rounded-2xl overflow-hidden border-white/10 hover:border-brand-cyan/40 transition-all duration-300 cursor-pointer group flex flex-col"
             >
               <div className="relative h-64 w-full bg-dark-card overflow-hidden">
-                <img
+                <img loading="lazy" decoding="async"
                   src={formatImgUrl(item.image)}
                   alt={item.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -127,57 +129,10 @@ export default function Gallery({ gallery }: GalleryProps) {
 
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
-      {activeItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-lg animate-in fade-in">
-          
-          {/* Close Button */}
-          <button
-            onClick={() => setActiveModalIndex(null)}
-            className="absolute top-6 right-6 p-3 rounded-full glass-panel border-white/20 text-white hover:bg-white/20 transition-colors z-50"
-            aria-label="Close modal"
-          >
-            <X className="w-6 h-6" />
-          </button>
-
-          {/* Previous Button */}
-          <button
-            onClick={handlePrev}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 p-3 rounded-full glass-panel border-white/20 text-white hover:bg-white/20 transition-colors z-50"
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-
-          {/* Next Button */}
-          <button
-            onClick={handleNext}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 p-3 rounded-full glass-panel border-white/20 text-white hover:bg-white/20 transition-colors z-50"
-            aria-label="Next image"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
-
-          {/* Image & Caption Container */}
-          <div className="max-w-5xl w-full flex flex-col items-center space-y-4 max-h-[90vh]">
-            <div className="relative w-full h-[65vh] rounded-2xl overflow-hidden bg-dark-card border border-white/10">
-              <img
-                src={formatImgUrl(activeItem.image)}
-                alt={activeItem.title}
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="text-center space-y-1 max-w-2xl">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-cyan border border-brand-500/30">
-                {activeItem.category}
-              </span>
-              <h3 className="text-lg font-bold text-white mt-1">{activeItem.title}</h3>
-              <p className="text-xs text-gray-300">{activeItem.caption}</p>
-            </div>
-          </div>
-
-        </div>
-      )}
+      {activeItem && <Modal fullScreen title={activeItem.title} onClose={() => setActiveModalIndex(null)}>
+        <div onTouchStart={e => { touchStart.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touchStart.current === null) return; const delta = e.changedTouches[0].clientX-touchStart.current; if (delta > 50) handlePrev(); if (delta < -50) handleNext(); touchStart.current = null; }}><img className="w-full max-h-[65vh] object-contain" src={formatImgUrl(activeItem.image)} alt={activeItem.title} /><p className="mt-4">{activeItem.caption}</p></div>
+        <div className="flex items-center justify-between mt-5"><button className="studio-secondary" onClick={handlePrev} aria-label="Previous image"><ChevronLeft />Previous</button><span>{(activeModalIndex || 0)+1} / {filteredItems.length}</span><button className="studio-secondary" onClick={handleNext} aria-label="Next image">Next<ChevronRight /></button></div>
+      </Modal>}
     </section>
   );
 }

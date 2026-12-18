@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import { isAuthorized } from '@/lib/auth';
 import { getDbData, saveDbData } from '@/lib/db';
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  if (!isAuthorized()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const data = getDbData();
     return NextResponse.json({ messages: data.messages || [] });
@@ -11,9 +14,11 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  if (!isAuthorized()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const body = await request.json();
     const { id, read } = body;
+    if (typeof id !== 'string' || typeof read !== 'boolean') return NextResponse.json({ error: 'A message ID and boolean read status are required' }, { status: 400 });
 
     const data = getDbData();
     if (!data.messages) data.messages = [];
@@ -35,6 +40,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!isAuthorized()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

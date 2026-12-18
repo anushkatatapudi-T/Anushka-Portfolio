@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 import { useState } from 'react';
 import { Mail, Linkedin, Github, Send, Sparkles, CheckCircle2 } from 'lucide-react';
 
@@ -23,19 +24,7 @@ export default function Contact({ socials }: ContactProps) {
     setErrorMessage('');
 
     try {
-      let res = await fetch('/portfolio/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (!res.ok) {
-        res = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData),
-        });
-      }
+      const res = await apiFetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) });
 
       if (res.ok) {
         setSubmitted(true);
@@ -143,7 +132,7 @@ export default function Contact({ socials }: ContactProps) {
                 </div>
                 <h3 className="text-2xl font-bold text-white">Thank You!</h3>
                 <p className="text-gray-300 text-sm max-w-md mx-auto">
-                  Your message has been dispatched. I will respond to your email shortly.
+                  Your message has been saved successfully. Thank you for getting in touch.
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
@@ -156,24 +145,24 @@ export default function Contact({ socials }: ContactProps) {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-300">Name</label>
+                    <label htmlFor="contact-name" className="text-xs font-semibold text-gray-300">Name</label>
                     <input
                       type="text"
                       required
                       placeholder="Your Full Name"
-                      value={formData.name}
+                      id="contact-name" maxLength={200} value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-white/10 text-white text-sm focus:outline-none focus:border-brand-500 transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-300">Email Address</label>
+                    <label htmlFor="contact-email" className="text-xs font-semibold text-gray-300">Email Address</label>
                     <input
                       type="email"
                       required
                       placeholder="you@example.com"
-                      value={formData.email}
+                      id="contact-email" maxLength={254} value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-white/10 text-white text-sm focus:outline-none focus:border-brand-500 transition-colors"
                     />
@@ -181,24 +170,24 @@ export default function Contact({ socials }: ContactProps) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Subject</label>
+                  <label htmlFor="contact-subject" className="text-xs font-semibold text-gray-300">Subject</label>
                   <input
                     type="text"
                     required
                     placeholder="Project Inquiry / Opportunity"
-                    value={formData.subject}
+                    id="contact-subject" maxLength={300} value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-white/10 text-white text-sm focus:outline-none focus:border-brand-500 transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Message</label>
+                  <label htmlFor="contact-message" className="text-xs font-semibold text-gray-300">Message</label>
                   <textarea
                     rows={4}
                     required
                     placeholder="Write your message here..."
-                    value={formData.message}
+                    id="contact-message" maxLength={10000} value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-dark-bg border border-white/10 text-white text-sm focus:outline-none focus:border-brand-500 transition-colors resize-none"
                   />

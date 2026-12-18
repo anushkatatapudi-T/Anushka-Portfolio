@@ -151,6 +151,22 @@
       "icon": "Table",
       "order": 9,
       "visible": true
+    },
+    {
+      "name": "Pandas",
+      "category": "Library",
+      "icon": "table-2",
+      "order": 10,
+      "visible": true,
+      "id": "71cf156b-7a94-4576-bfc3-e50ef92a4c48"
+    },
+    {
+      "name": "Matplotlib",
+      "category": "Library",
+      "icon": "chart-no-axes-combined",
+      "order": 11,
+      "visible": true,
+      "id": "4e8c3790-04e4-41de-8ff9-dcb6d62298d7"
     }
   ],
   "certificates": [
@@ -189,6 +205,54 @@
       "category": "Technical Symposium",
       "description": "Participated in the Trivia Quiz competition during the National Level Technical Symposium GENOS'26 organized by JNTUH UCESTH.",
       "status": "published"
+    },
+    {
+      "title": "Pandas",
+      "issuer": "Kaggle",
+      "date": "22 October 2026",
+      "credentialId": "",
+      "credentialUrl": "",
+      "image": "/uploads/192be1f2-bc26-403a-9449-92760b5c229c_Anushka_Tatapudi_-_Pandas.png",
+      "category": "Data Science",
+      "description": "Completed Pandas training, developing practical skills in data manipulation, cleaning, transformation, and analysis.",
+      "status": "published",
+      "id": "274454a9-118f-403b-875d-3c0d41843ffd"
+    },
+    {
+      "title": "Python",
+      "issuer": "Kaggle",
+      "date": "29 September 2026",
+      "credentialId": "",
+      "credentialUrl": "",
+      "image": "/uploads/1c9a1c9c-8267-4a8f-93f6-6de72816f349_Anushka_Tatapudi_-_Python__1_.png",
+      "category": "Programming",
+      "description": "Completed Python training, strengthening programming fundamentals, logical thinking, and problem-solving skills.",
+      "status": "published",
+      "id": "5c514ff6-2104-434b-89dd-37720dc8b0f4"
+    },
+    {
+      "title": "Data Science Essentials with Python",
+      "issuer": "Cisco Networking Academy",
+      "date": "20 September 2026",
+      "credentialId": "f2f0867c-f348-4076-ace3-17007fa34517",
+      "credentialUrl": "https://www.credly.com/badges/f2f0867c-f348-4076-ace3-17007fa34517",
+      "image": "/uploads/24700b3e-b903-4404-8c27-0c02f0f503d8_DataScienceEssentialswithPythonv120260920-21-1e42m2.pdf",
+      "category": "Data Science",
+      "description": "Developed practical skills in data analysis, data cleaning, visualization using Matplotlib, and statistical modeling with Python.",
+      "status": "published",
+      "id": "8b2fe3b0-a64c-46de-aa18-6c8742a0bae9"
+    },
+    {
+      "title": "Data Analytics Job Simulation",
+      "issuer": "Deloitte (via Forage)",
+      "date": "22 September 2026",
+      "credentialId": "6ab28e97da074ec5a648d4eb",
+      "credentialUrl": "https://www.theforage.com",
+      "image": "/uploads/5e2939e3-ec01-4e67-9f33-7af7a6870574_data_analytic.png",
+      "category": "Data Analytics",
+      "description": "Completed Deloitte’s Data Analytics Job Simulation, gaining practical experience in data analysis and forensic technology.",
+      "status": "published",
+      "id": "e91a0c3f-f898-4415-8ed2-fb6b4a610ab8"
     }
   ],
   "achievements": [
@@ -235,6 +299,17 @@
       "image": "/uploads/specanciens-award.png",
       "category": "Competitions",
       "status": "published"
+    },
+    {
+      "title": "2nd Place – INNOBLOCK 2.0 Blockchain Hackathon",
+      "event": "INNOBLOCK 2.0",
+      "organization": "Geethanjali College of Engineering and Technology – GCET Blockchain Club",
+      "description": "Secured 2nd place at INNOBLOCK 2.0 for AeroCelo, a blockchain-based travel loyalty platform built on Ethereum Sepolia.",
+      "date": "07 October 2026",
+      "image": "/uploads/34e819cb-512e-428c-bf24-5703704518a6_Screenshot_2026-12-18_132028.png",
+      "category": "Hackathon Achievement",
+      "status": "published",
+      "id": "12d34e60-e08e-4b42-93e8-2db99d408eda"
     }
   ],
   "gallery": [
@@ -282,13 +357,13 @@
   "education": [
     {
       "id": "edu-1",
-      "institution": "St. Peter's Engineering College",
-      "degree": "B.Tech",
-      "specialization": "Computer Science Engineering",
+      "institution": "St. Peter’s Engineering College (Autonomous), Hyderabad",
+      "degree": "Bachelor of Technology (B.Tech)",
+      "specialization": "Computer Science and Engineering (CSE)",
       "startYear": "2025",
-      "endYear": "2029",
-      "grade": "Currently Pursuing",
-      "description": "Focusing on Core Computer Science subjects, Artificial Intelligence, Machine Learning, Data Structures, and Software Development.",
+      "endYear": "2029 (Expected)",
+      "grade": "Year 1: Completed; CGPA: 9.48/10\nYear 2: Currently pursuing",
+      "description": "Focusing on Core Computer Science subjects, Artificial Intelligence, Machine Learning, Data Structures, and Software Development.\nCurrent status: Currently pursuing B.Tech 2nd Year",
       "order": 1
     },
     {
@@ -332,26 +407,7 @@
     }
   ],
   "views": {
-    "count": 6
+    "count": 0
   },
-  "messages": [
-    {
-      "id": "msg-1787065402505-uf2ap",
-      "name": "Test User",
-      "email": "test@example.com",
-      "subject": "Test Subject",
-      "message": "Test Message details.",
-      "createdAt": "2026-08-18T15:03:22.505Z",
-      "read": false
-    },
-    {
-      "id": "msg-1787065149452-n0ngl",
-      "name": "Jane Doe",
-      "email": "jane@example.com",
-      "subject": "Project Inquiry",
-      "message": "Hello Tatapudi, I would love to collaborate on an AI project!",
-      "createdAt": "2026-08-18T14:59:09.452Z",
-      "read": false
-    }
-  ]
+  "messages": []
 }

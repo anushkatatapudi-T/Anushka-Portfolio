@@ -75,7 +75,7 @@ export default function Achievements({ achievements }: AchievementsProps) {
             >
               {/* Image */}
               <div className="relative h-48 sm:h-full w-full sm:w-44 rounded-xl overflow-hidden bg-dark-card flex-shrink-0 border border-white/10">
-                <img
+                <img loading="lazy" decoding="async"
                   src={formatImgUrl(ach.image || '/uploads/quantix-3rd-prize.png')}
                   alt={ach.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

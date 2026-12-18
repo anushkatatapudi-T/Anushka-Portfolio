@@ -1,5 +1,6 @@
 'use client';
 
+import Modal from './Modal';
 import { useState } from 'react';
 import { Rocket, ExternalLink, Github, ChevronRight, X, CheckCircle, Lightbulb, AlertTriangle, GraduationCap } from 'lucide-react';
 import Image from 'next/image';
@@ -28,6 +29,9 @@ interface ProjectsProps {
 }
 
 export default function Projects({ projects }: ProjectsProps) {
+  const [technology, setTechnology] = useState('All');
+  const technologies = ['All', ...Array.from(new Set(projects.flatMap(project => project.technologies)))];
+  const filteredProjects = technology === 'All' ? projects : projects.filter(project => project.technologies.includes(technology));
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   return (
@@ -48,16 +52,17 @@ export default function Projects({ projects }: ProjectsProps) {
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2 mb-8" aria-label="Project technology filters">{technologies.map(tech => <button className={technology === tech ? 'studio-button' : 'studio-secondary'} key={tech} aria-pressed={technology === tech} onClick={() => setTechnology(tech)}>{tech}</button>)}</div>
         {/* Projects Cards Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {projects.map((project) => (
+          {filteredProjects.map((project) => (
             <div
               key={project.id}
               className="glass-panel rounded-2xl overflow-hidden border-white/10 hover:border-brand-500/40 transition-all duration-300 flex flex-col group"
             >
               {/* Image Container */}
               <div className="relative h-64 w-full overflow-hidden bg-dark-card">
-                <img
+                <img loading="lazy" decoding="async"
                   src={formatImgUrl(project.image || '/uploads/quantix-presentation-slide.png')}
                   alt={project.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -137,33 +142,17 @@ export default function Projects({ projects }: ProjectsProps) {
 
       {/* Detailed Case Study Modal */}
       {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in">
-          <div className="relative w-full max-w-4xl glass-panel rounded-3xl border-white/20 p-6 sm:p-8 space-y-6 my-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+        <Modal title={selectedProject.title} onClose={() => setSelectedProject(null)}>
+          <div className="space-y-6">
             
-            {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-white/10 pb-4">
-              <div>
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-cyan border border-brand-500/30">
-                  {selectedProject.type}
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
-                  {selectedProject.title}
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="p-2 rounded-full glass-panel border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
+            <p className="eyebrow">{selectedProject.type}</p>
 
             {/* Modal Content Sections */}
             <div className="space-y-6">
               
               {/* Image Preview */}
               <div className="relative h-72 w-full rounded-2xl overflow-hidden bg-dark-card border border-white/10">
-                <img
+                <img loading="lazy" decoding="async"
                   src={formatImgUrl(selectedProject.image || '/uploads/quantix-presentation-slide.png')}
                   alt={selectedProject.title}
                   className="w-full h-full object-cover"
@@ -256,7 +245,7 @@ export default function Projects({ projects }: ProjectsProps) {
             </div>
 
           </div>
-        </div>
+        </Modal>
       )}
 
     </section>

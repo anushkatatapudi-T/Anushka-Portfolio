@@ -10,6 +10,10 @@ import Gallery from '@/components/Gallery';
 import Education from '@/components/Education';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import PortfolioExtras from '@/components/PortfolioExtras';
+import PublicContentSync from '@/components/PublicContentSync';
+import ResumeTabs from '@/components/ResumeTabs';
+import { publicPortfolio } from '@/lib/public-data';
 import { getDbData } from '@/lib/db';
 
 export const revalidate = 0; // Dynamic rendering for real-time admin update reflection
@@ -17,32 +21,24 @@ export const revalidate = 0; // Dynamic rendering for real-time admin update ref
 export default function Home() {
   const data = getDbData();
 
-  // Filter published items
-  const publicData = {
-    ...data,
-    projects: data.projects.filter((p) => p.status === 'published').sort((a, b) => a.order - b.order),
-    skills: data.skills.filter((s) => s.visible).sort((a, b) => a.order - b.order),
-    certificates: data.certificates.filter((c) => c.status === 'published'),
-    achievements: data.achievements.filter((a) => a.status === 'published'),
-    gallery: data.gallery.filter((g) => g.visible),
-    education: data.education.sort((a, b) => a.order - b.order),
-    experience: data.experience.sort((a, b) => a.order - b.order),
-  };
+  const publicData = publicPortfolio(data);
 
   return (
-    <main className="min-h-screen bg-dark-bg text-gray-100 selection:bg-brand-500 selection:text-white">
-      <Navbar />
+    <main id="main-content" className="min-h-screen bg-dark-bg text-gray-100 selection:bg-brand-500 selection:text-white">
+      <PublicContentSync />
+      <Navbar name={publicData.about.name} />
       <Hero about={publicData.about} socials={publicData.socials} />
       <About about={publicData.about} />
+      <PortfolioExtras data={publicData} />
       <Skills skills={publicData.skills} />
       <Projects projects={publicData.projects} />
       <Certificates certificates={publicData.certificates} />
       <Achievements achievements={publicData.achievements} />
-      <Experience experience={publicData.experience} />
+      <ResumeTabs data={publicData} />
       <Gallery gallery={publicData.gallery} />
-      <Education education={publicData.education} />
+
       <Contact socials={publicData.socials} />
-      <Footer />
+      <Footer name={publicData.about.name} title={publicData.about.title} />
     </main>
   );
 }
